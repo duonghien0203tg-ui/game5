@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trò Chơi Hóa Học - Điểm Cháy</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Quicksand', sans-serif; }
+    
+    @keyframes flame {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      50% { transform: scaleY(1.1) scaleX(0.9); }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(251, 146, 60, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(251, 146, 60, 0.8); }
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes correct {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    .flame-icon { animation: flame 0.5s ease-in-out infinite; }
+    .float-animation { animation: float 3s ease-in-out infinite; }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .slide-in { animation: slideIn 0.5s ease-out forwards; }
+    .correct-animation { animation: correct 0.5s ease-in-out; }
+    .wrong-animation { animation: shake 0.5s ease-in-out; }
+    
+    .game-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+      border: 2px solid rgba(251, 146, 60, 0.3);
+    }
+    
+    .fire-bg {
+      background: linear-gradient(180deg, #0f0a1e 0%, #1a1035 30%, #2d1f4e 70%, #1a1035 100%);
+    }
+    
+    .option-btn {
+      transition: all 0.3s ease;
+      background: linear-gradient(135deg, #312e81, #4c1d95);
+    }
+    
+    .option-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(251, 146, 60, 0.3);
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #f97316, #fb923c, #fdba74);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full fire-bg text-white overflow-auto">
+  <div id="app" class="min-h-full w-full p-4 md:p-8"><!-- Menu chính -->
+   <div id="main-menu" class="max-w-4xl mx-auto">
+    <div class="text-center mb-8 slide-in"><!-- Logo ngọn lửa -->
+     <div class="flex justify-center mb-6">
+      <div class="flame-icon">
+       <svg width="80" height="100" viewbox="0 0 80 100"><defs>
+         <lineargradient id="flameGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" style="stop-color:#f97316" />
+          <stop offset="50%" style="stop-color:#fbbf24" />
+          <stop offset="100%" style="stop-color:#fef3c7" />
+         </lineargradient>
+        </defs> <path d="M40 5 Q60 30 55 50 Q65 45 60 65 Q70 60 55 85 Q50 95 40 95 Q30 95 25 85 Q10 60 20 65 Q15 45 25 50 Q20 30 40 5Z" fill="url(#flameGrad)" /> <ellipse cx="40" cy="90" rx="20" ry="8" fill="#ea580c" opacity="0.5" />
+       </svg>
+      </div>
+     </div>
+     <h1 id="game-title" class="text-3xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-orange-400 via-yellow-400 to-orange-400 bg-clip-text text-transparent">🔥 ĐIỂM CHỚP CHÁY 🔥</h1>
+     <p id="welcome-text" class="text-lg md:text-xl text-orange-200 mb-2">Nhiệt độ tự bốc cháy &amp; Nhiệt độ cháy</p>
+     <p class="text-indigo-300">Hóa học 10 - Chuyên đề học tập</p>
+    </div><!-- Các trò chơi -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"><!-- Game 1: Trắc nghiệm -->
+     <div class="game-card rounded-2xl p-6 cursor-pointer hover:scale-105 transition-transform float-animation" style="animation-delay: 0s;" onclick="startQuizGame()">
+      <div class="text-center">
+       <div class="text-5xl mb-4">
+        🎯
+       </div>
+       <h3 class="text-xl font-bold text-orange-400 mb-2">Trắc Nghiệm Kiến Thức</h3>
+       <p class="text-indigo-200 text-sm">Trả lời 10 câu hỏi về điểm chớp cháy, nhiệt độ tự bốc cháy và nhiệt độ cháy</p>
+      </div>
+     </div><!-- Game 2: Ghép đôi -->
+     <div class="game-card rounded-2xl p-6 cursor-pointer hover:scale-105 transition-transform float-animation" style="animation-delay: 0.2s;" onclick="startMatchingGame()">
+      <div class="text-center">
+       <div class="text-5xl mb-4">
+        🔗
+       </div>
+       <h3 class="text-xl font-bold text-orange-400 mb-2">Ghép Đôi Kiến Thức</h3>
+       <p class="text-indigo-200 text-sm">Nối khái niệm với định nghĩa đúng</p>
+      </div>
+     </div><!-- Game 3: Điền số -->
+     <div class="game-card rounded-2xl p-6 cursor-pointer hover:scale-105 transition-transform float-animation" style="animation-delay: 0.4s;" onclick="startFillGame()">
+      <div class="text-center">
+       <div class="text-5xl mb-4">
+        🌡️
+       </div>
+       <h3 class="text-xl font-bold text-orange-400 mb-2">Đoán Nhiệt Độ</h3>
+       <p class="text-indigo-200 text-sm">Nhớ nhiệt độ chớp cháy, tự bốc cháy của các chất</p>
+      </div>
+     </div><!-- Game 4: Phân loại -->
+     <div class="game-card rounded-2xl p-6 cursor-pointer hover:scale-105 transition-transform float-animation" style="animation-delay: 0.6s;" onclick="startSortGame()">
+      <div class="text-center">
+       <div class="text-5xl mb-4">
+        📊
+       </div>
+       <h3 class="text-xl font-bold text-orange-400 mb-2">Sắp Xếp Nhiệt Độ</h3>
+       <p class="text-indigo-200 text-sm">Sắp xếp các chất theo thứ tự nhiệt độ tăng dần</p>
+      </div>
+     </div>
+    </div><!-- Kiến thức cơ bản -->
+    <div class="game-card rounded-2xl p-6 mb-8">
+     <h3 class="text-xl font-bold text-orange-400 mb-4 text-center">📚 Kiến Thức Cơ Bản</h3>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="bg-indigo-900/50 rounded-xl p-4">
+       <h4 class="font-bold text-yellow-400 mb-2">🔥 Điểm chớp cháy</h4>
+       <p class="text-indigo-200">Nhiệt độ thấp nhất mà tại đó chất lỏng tạo đủ hơi để bắt cháy khi có nguồn lửa.</p>
+      </div>
+      <div class="bg-indigo-900/50 rounded-xl p-4">
+       <h4 class="font-bold text-orange-400 mb-2">💥 Nhiệt độ tự bốc cháy</h4>
+       <p class="text-indigo-200">Nhiệt độ thấp nhất mà chất tự bắt cháy trong không khí mà không cần nguồn lửa.</p>
+      </div>
+      <div class="bg-indigo-900/50 rounded-xl p-4">
+       <h4 class="font-bold text-red-400 mb-2">🌡️ Nhiệt độ cháy</h4>
+       <p class="text-indigo-200">Nhiệt độ của ngọn lửa khi chất cháy hoàn toàn trong điều kiện chuẩn.</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Game Container -->
+   <div id="game-container" class="max-w-4xl mx-auto hidden"><!-- Nội dung game sẽ được render ở đây -->
+   </div>
+  </div>
+  <script>
+    // ========== CONFIG & SDK ==========
+    const defaultConfig = {
+      game_title: '🔥 ĐIỂM CHỚP CHÁY 🔥',
+      welcome_text: 'Nhiệt độ tự bốc cháy & Nhiệt độ cháy',
+      primary_color: '#f97316',
+      secondary_color: '#312e81',
+      text_color: '#fef3c7',
+      accent_color: '#fbbf24',
+      bg_color: '#1e1b4b'
+    };
+
+    let config = { ...defaultConfig };
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          applyConfig();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            { get: () => cfg.bg_color || defaultConfig.bg_color, set: (v) => { cfg.bg_color = v; window.elementSdk.setConfig({ bg_color: v }); } },
+            { get: () => cfg.secondary_color || defaultConfig.secondary_color, set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); } },
+            { get: () => cfg.text_color || defaultConfig.text_color, set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => cfg.primary_color || defaultConfig.primary_color, set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); } },
+            { get: () => cfg.accent_color || defaultConfig.accent_color, set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['game_title', cfg.game_title || defaultConfig.game_title],
+          ['welcome_text', cfg.welcome_text || defaultConfig.welcome_text]
+        ])
+      });
+    }
+
+    function applyConfig() {
+      const titleEl = document.getElementById('game-title');
+      const welcomeEl = document.getElementById('welcome-text');
+      if (titleEl) titleEl.textContent = config.game_title || defaultConfig.game_title;
+      if (welcomeEl) welcomeEl.textContent = config.welcome_text || defaultConfig.welcome_text;
+    }
+
+    // ========== DỮ LIỆU CÂU HỎI ==========
+    const quizQuestions = [
+      {
+        question: "Điểm chớp cháy là gì?",
+        options: [
+          "Nhiệt độ cao nhất khi chất cháy",
+          "Nhiệt độ thấp nhất mà chất lỏng tạo đủ hơi để bắt cháy khi có nguồn lửa",
+          "Nhiệt độ để chất tan trong nước",
+          "Nhiệt độ sôi của chất"
+        ],
+        correct: 1,
+        explanation: "Điểm chớp cháy là nhiệt độ thấp nhất mà tại đó chất lỏng bay hơi tạo ra hỗn hợp hơi-không khí có thể bắt cháy khi có nguồn lửa."
+      },
+      {
+        question: "Nhiệt độ tự bốc cháy khác với điểm chớp cháy ở điểm nào?",
+        options: [
+          "Không cần nguồn lửa để bắt cháy",
+          "Cần nhiều oxy hơn",
+          "Chỉ áp dụng cho chất rắn",
+          "Luôn thấp hơn điểm chớp cháy"
+        ],
+        correct: 0,
+        explanation: "Ở nhiệt độ tự bốc cháy, chất tự bắt cháy trong không khí mà không cần nguồn lửa bên ngoài."
+      },
+      {
+        question: "Xăng có điểm chớp cháy khoảng bao nhiêu?",
+        options: [
+          "100°C đến 150°C",
+          "-43°C đến -38°C",
+          "0°C đến 10°C",
+          "200°C đến 250°C"
+        ],
+        correct: 1,
+        explanation: "Xăng có điểm chớp cháy rất thấp (khoảng -43°C đến -38°C), nên rất dễ cháy ở nhiệt độ thường."
+      },
+      {
+        question: "Tại sao cần biết điểm chớp cháy của các chất?",
+        options: [
+          "Để tính toán giá thành sản phẩm",
+          "Để đảm bảo an toàn khi lưu trữ và vận chuyển",
+          "Để biết màu sắc của ngọn lửa",
+          "Để tính khối lượng riêng"
+        ],
+        correct: 1,
+        explanation: "Biết điểm chớp cháy giúp đánh giá mức độ nguy hiểm và áp dụng biện pháp an toàn phù hợp."
+      },
+      {
+        question: "Chất nào sau đây có điểm chớp cháy cao nhất?",
+        options: [
+          "Xăng",
+          "Cồn ethanol",
+          "Dầu diesel",
+          "Acetone"
+        ],
+        correct: 2,
+        explanation: "Dầu diesel có điểm chớp cháy khoảng 52-96°C, cao hơn xăng (-43°C), ethanol (13°C) và acetone (-20°C)."
+      },
+      {
+        question: "Nhiệt độ cháy của một chất phụ thuộc vào yếu tố nào?",
+        options: [
+          "Chỉ phụ thuộc vào áp suất",
+          "Bản chất hóa học của chất và điều kiện cháy",
+          "Chỉ phụ thuộc vào khối lượng chất cháy",
+          "Không phụ thuộc vào yếu tố nào"
+        ],
+        correct: 1,
+        explanation: "Nhiệt độ cháy phụ thuộc vào bản chất hóa học của chất và các điều kiện như nồng độ oxy, áp suất..."
+      },
+      {
+        question: "Khi nhiệt độ môi trường cao hơn điểm chớp cháy, điều gì xảy ra?",
+        options: [
+          "Chất không thể cháy được",
+          "Hơi của chất dễ dàng bắt cháy khi có nguồn lửa",
+          "Chất sẽ tự tan trong không khí",
+          "Chất chuyển sang thể rắn"
+        ],
+        correct: 1,
+        explanation: "Khi nhiệt độ cao hơn điểm chớp cháy, chất bay hơi đủ để tạo hỗn hợp cháy được với không khí."
+      },
+      {
+        question: "Nhiệt độ tự bốc cháy của giấy là khoảng bao nhiêu?",
+        options: [
+          "100-150°C",
+          "233°C (451°F)",
+          "500-600°C",
+          "50-80°C"
+        ],
+        correct: 1,
+        explanation: "Giấy có nhiệt độ tự bốc cháy khoảng 233°C (451°F), đây cũng là nguồn cảm hứng cho tiểu thuyết '451 độ F'."
+      },
+      {
+        question: "Chất nào có nhiệt độ tự bốc cháy thấp nhất?",
+        options: [
+          "Carbon disulfide (CS₂)",
+          "Than đá",
+          "Gỗ",
+          "Sắt"
+        ],
+        correct: 0,
+        explanation: "Carbon disulfide có nhiệt độ tự bốc cháy rất thấp, khoảng 90°C, nên cực kỳ nguy hiểm."
+      },
+      {
+        question: "Điều nào sau đây đúng về mối quan hệ giữa điểm chớp cháy và nhiệt độ tự bốc cháy?",
+        options: [
+          "Điểm chớp cháy luôn cao hơn nhiệt độ tự bốc cháy",
+          "Điểm chớp cháy luôn thấp hơn nhiệt độ tự bốc cháy",
+          "Hai giá trị này luôn bằng nhau",
+          "Không có mối quan hệ nào"
+        ],
+        correct: 1,
+        explanation: "Điểm chớp cháy luôn thấp hơn nhiệt độ tự bốc cháy vì cần nguồn nhiệt bên ngoài để đốt cháy hơi."
+      }
+    ];
+
+    const matchingPairs = [
+      { term: "Điểm chớp cháy", definition: "Nhiệt độ thấp nhất để tạo hơi cháy được khi có nguồn lửa" },
+      { term: "Nhiệt độ tự bốc cháy", definition: "Nhiệt độ tự cháy không cần nguồn lửa" },
+      { term: "Nhiệt độ cháy", definition: "Nhiệt độ của ngọn lửa khi cháy" },
+      { term: "Xăng", definition: "Điểm chớp cháy khoảng -40°C" },
+      { term: "Dầu diesel", definition: "Điểm chớp cháy khoảng 52-96°C" },
+      { term: "Giấy", definition: "Nhiệt độ tự bốc cháy 233°C" }
+    ];
+
+    const temperatureData = [
+      { name: "Xăng", flashPoint: -43, autoIgnition: 280 },
+      { name: "Dầu diesel", flashPoint: 52, autoIgnition: 210 },
+      { name: "Ethanol", flashPoint: 13, autoIgnition: 365 },
+      { name: "Acetone", flashPoint: -20, autoIgnition: 465 },
+      { name: "Dầu ăn", flashPoint: 315, autoIgnition: 450 }
+    ];
+
+    // ========== BIẾN GAME ==========
+    let currentGame = null;
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedMatches = { left: null, right: null };
+    let matchedPairs = [];
+    let shuffledDefinitions = [];
+
+    // ========== HÀM TIỆN ÍCH ==========
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function showMainMenu() {
+      document.getElementById('main-menu').classList.remove('hidden');
+      document.getElementById('game-container').classList.add('hidden');
+      document.getElementById('game-container').innerHTML = '';
+      currentGame = null;
+      currentQuestion = 0;
+      score = 0;
+    }
+
+    // ========== GAME 1: TRẮC NGHIỆM ==========
+    function startQuizGame() {
+      currentGame = 'quiz';
+      currentQuestion = 0;
+      score = 0;
+      document.getElementById('main-menu').classList.add('hidden');
+      document.getElementById('game-container').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const container = document.getElementById('game-container');
+      const q = quizQuestions[currentQuestion];
+      
+      container.innerHTML = `
+        <div class="slide-in">
+          <div class="flex justify-between items-center mb-6">
+            <button onclick="showMainMenu()" class="text-orange-400 hover:text-orange-300 flex items-center gap-2">
+              ← Quay lại
+            </button>
+            <div class="text-orange-200">Điểm: ${score}/${quizQuestions.length}</div>
+          </div>
+          
+          <div class="mb-4">
+            <div class="flex justify-between text-sm text-indigo-300 mb-2">
+              <span>Câu ${currentQuestion + 1}/${quizQuestions.length}</span>
+            </div>
+            <div class="w-full bg-indigo-900 rounded-full h-3">
+              <div class="progress-bar h-3 rounded-full transition-all duration-500" style="width: ${((currentQuestion + 1) / quizQuestions.length) * 100}%"></div>
+            </div>
+          </div>
+          
+          <div class="game-card rounded-2xl p-6 mb-6">
+            <h2 class="text-xl font-bold text-orange-400 mb-6">${q.question}</h2>
+            <div class="space-y-3" id="options-container">
+              ${q.options.map((opt, i) => `
+                <button onclick="checkAnswer(${i})" class="option-btn w-full text-left p-4 rounded-xl text-white hover:border-orange-400 border-2 border-transparent">
+                  <span class="font-bold text-orange-400 mr-2">${String.fromCharCode(65 + i)}.</span> ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div id="feedback-container" class="hidden">
+          </div>
+        </div>
+      `;
+    }
+
+    function checkAnswer(selected) {
+      const q = quizQuestions[currentQuestion];
+      const buttons = document.querySelectorAll('#options-container button');
+      const feedbackContainer = document.getElementById('feedback-container');
+      
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        btn.onclick = null;
+        if (i === q.correct) {
+          btn.classList.add('correct-animation');
+          btn.style.background = 'linear-gradient(135deg, #15803d, #22c55e)';
+          btn.style.borderColor = '#22c55e';
+        } else if (i === selected && selected !== q.correct) {
+          btn.classList.add('wrong-animation');
+          btn.style.background = 'linear-gradient(135deg, #b91c1c, #ef4444)';
+          btn.style.borderColor = '#ef4444';
+        }
+      });
+      
+      const isCorrect = selected === q.correct;
+      if (isCorrect) score++;
+      
+      feedbackContainer.innerHTML = `
+        <div class="game-card rounded-2xl p-4 ${isCorrect ? 'border-green-500' : 'border-red-500'} border-2">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-3xl">${isCorrect ? '🎉' : '😅'}</span>
+            <span class="font-bold ${isCorrect ? 'text-green-400' : 'text-red-400'}">${isCorrect ? 'Chính xác!' : 'Chưa đúng!'}</span>
+          </div>
+          <p class="text-indigo-200 text-sm mb-4">${q.explanation}</p>
+          <button onclick="${currentQuestion < quizQuestions.length - 1 ? 'nextQuestion()' : 'showQuizResult()'}" 
+                  class="w-full bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white font-bold py-3 rounded-xl transition-all">
+            ${currentQuestion < quizQuestions.length - 1 ? 'Câu tiếp theo →' : 'Xem kết quả 🏆'}
+          </button>
+        </div>
+      `;
+      feedbackContainer.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      renderQuizQuestion();
+    }
+
+    function showQuizResult() {
+      const container = document.getElementById('game-container');
+      const percentage = Math.round((score / quizQuestions.length) * 100);
+      let message, emoji;
+      
+      if (percentage >= 80) { message = 'Xuất sắc! Bạn nắm vững kiến thức!'; emoji = '🏆'; }
+      else if (percentage >= 60) { message = 'Tốt lắm! Cần ôn tập thêm một chút!'; emoji = '👍'; }
+      else { message = 'Cố gắng hơn nhé! Hãy xem lại bài học!'; emoji = '💪'; }
+      
+      container.innerHTML = `
+        <div class="slide-in text-center">
+          <div class="game-card rounded-2xl p-8 pulse-glow">
+            <div class="text-6xl mb-4">${emoji}</div>
+            <h2 class="text-3xl font-bold text-orange-400 mb-4">Kết quả</h2>
+            <div class="text-5xl font-bold text-white mb-2">${score}/${quizQuestions.length}</div>
+            <div class="text-2xl text-yellow-400 mb-4">${percentage}%</div>
+            <p class="text-indigo-200 mb-6">${message}</p>
+            <div class="space-y-3">
+              <button onclick="startQuizGame()" class="w-full bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white font-bold py-3 rounded-xl">
+                🔄 Chơi lại
+              </button>
+              <button onclick="showMainMenu()" class="w-full bg-indigo-700 hover:bg-indigo-600 text-white font-bold py-3 rounded-xl">
+                🏠 Về menu chính
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========== GAME 2: GHÉP ĐÔI ==========
+    function startMatchingGame() {
+      currentGame = 'matching';
+      score = 0;
+      matchedPairs = [];
+      selectedMatches = { left: null, right: null };
+      shuffledDefinitions = shuffle(matchingPairs.map(p => p.definition));
+      
+      document.getElementById('main-menu').classList.add('hidden');
+      document.getElementById('game-container').classList.remove('hidden');
+      renderMatchingGame();
+    }
+
+    function renderMatchingGame() {
+      const container = document.getElementById('game-container');
+      
+      container.innerHTML = `
+        <div class="slide-in">
+          <div class="flex justify-between items-center mb-6">
+            <button onclick="showMainMenu()" class="text-orange-400 hover:text-orange-300">← Quay lại</button>
+            <div class="text-orange-200">Đã ghép: ${matchedPairs.length}/${matchingPairs.length}</div>
+          </div>
+          
+          <div class="game-card rounded-2xl p-6 mb-4">
+            <h2 class="text-xl font-bold text-orange-400 mb-4 text-center">Nối khái niệm với định nghĩa đúng</h2>
+            <p class="text-indigo-300 text-sm text-center mb-4">Chọn 1 khái niệm bên trái, sau đó chọn định nghĩa tương ứng bên phải</p>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-3">
+              <h3 class="text-orange-400 font-bold text-center mb-2">📝 Khái niệm</h3>
+              ${matchingPairs.map((pair, i) => `
+                <button id="left-${i}" 
+                        onclick="selectMatch('left', ${i})"
+                        class="w-full p-3 rounded-xl text-left transition-all ${matchedPairs.includes(i) ? 'bg-green-700 opacity-50 cursor-not-allowed' : 'bg-indigo-800 hover:bg-indigo-700 hover:border-orange-400'} border-2 border-transparent"
+                        ${matchedPairs.includes(i) ? 'disabled' : ''}>
+                  <span class="text-white">${pair.term}</span>
+                </button>
+              `).join('')}
+            </div>
+            
+            <div class="space-y-3">
+              <h3 class="text-orange-400 font-bold text-center mb-2">📖 Định nghĩa</h3>
+              ${shuffledDefinitions.map((def, i) => {
+                const originalIndex = matchingPairs.findIndex(p => p.definition === def);
+                const isMatched = matchedPairs.includes(originalIndex);
+                return `
+                  <button id="right-${i}" 
+                          onclick="selectMatch('right', ${i})"
+                          class="w-full p-3 rounded-xl text-left transition-all text-sm ${isMatched ? 'bg-green-700 opacity-50 cursor-not-allowed' : 'bg-indigo-800 hover:bg-indigo-700 hover:border-orange-400'} border-2 border-transparent"
+                          ${isMatched ? 'disabled' : ''}>
+                    <span class="text-indigo-200">${def}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          
+          <div id="match-feedback" class="mt-4 text-center hidden">
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMatch(side, index) {
+      const prevSelected = selectedMatches[side];
+      if (prevSelected !== null) {
+        const prevBtn = document.getElementById(`${side}-${prevSelected}`);
+        if (prevBtn) prevBtn.classList.remove('border-orange-500');
+      }
+      
+      selectedMatches[side] = index;
+      const btn = document.getElementById(`${side}-${index}`);
+      if (btn) btn.classList.add('border-orange-500');
+      
+      if (selectedMatches.left !== null && selectedMatches.right !== null) {
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      const leftIndex = selectedMatches.left;
+      const rightDef = shuffledDefinitions[selectedMatches.right];
+      const correctDef = matchingPairs[leftIndex].definition;
+      
+      const feedback = document.getElementById('match-feedback');
+      
+      if (rightDef === correctDef) {
+        matchedPairs.push(leftIndex);
+        score++;
+        feedback.innerHTML = '<div class="text-green-400 font-bold">✅ Chính xác!</div>';
+        feedback.classList.remove('hidden');
+        
+        setTimeout(() => {
+          if (matchedPairs.length === matchingPairs.length) {
+            showMatchingResult();
+          } else {
+            selectedMatches = { left: null, right: null };
+            renderMatchingGame();
+          }
+        }, 800);
+      } else {
+        feedback.innerHTML = '<div class="text-red-400 font-bold">❌ Chưa đúng! Thử lại nhé!</div>';
+        feedback.classList.remove('hidden');
+        
+        const leftBtn = document.getElementById(`left-${selectedMatches.left}`);
+        const rightBtn = document.getElementById(`right-${selectedMatches.right}`);
+        if (leftBtn) leftBtn.classList.add('wrong-animation');
+        if (rightBtn) rightBtn.classList.add('wrong-animation');
+        
+        setTimeout(() => {
+          if (leftBtn) leftBtn.classList.remove('border-orange-500', 'wrong-animation');
+          if (rightBtn) rightBtn.classList.remove('border-orange-500', 'wrong-animation');
+          selectedMatches = { left: null, right: null };
+          feedback.classList.add('hidden');
+        }, 1000);
+      }
+    }
+
+    function showMatchingResult() {
+      const container = document.getElementById('game-container');
+      container.innerHTML = `
+        <div class="slide-in text-center">
+          <div class="game-card rounded-2xl p-8 pulse-glow">
+            <div class="text-6xl mb-4">🎉</div>
+            <h2 class="text-3xl font-bold text-orange-400 mb-4">Hoàn thành!</h2>
+            <p class="text-indigo-200 mb-6">Bạn đã ghép đúng tất cả ${matchingPairs.length} cặp!</p>
+            <div class="space-y-3">
+              <button onclick="startMatchingGame()" class="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-bold py-3 rounded-xl">
+                🔄 Chơi lại
+              </button>
+              <button onclick="showMainMenu()" class="w-full bg-indigo-700 text-white font-bold py-3 rounded-xl">
+                🏠 Về menu chính
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========== GAME 3: ĐOÁN NHIỆT ĐỘ ==========
+    let fillGameData = [];
+    let fillGameIndex = 0;
+    let fillScore = 0;
+
+    function startFillGame() {
+      currentGame = 'fill';
+      fillGameData = shuffle([...temperatureData]);
+      fillGameIndex = 0;
+      fillScore = 0;
+      
+      document.getElementById('main-menu').classList.add('hidden');
+      document.getElementById('game-container').classList.remove('hidden');
+      renderFillQuestion();
+    }
+
+    function renderFillQuestion() {
+      const container = document.getElementById('game-container');
+      const item = fillGameData[fillGameIndex];
+      const questionType = Math.random() > 0.5 ? 'flash' : 'auto';
+      
+      container.innerHTML = `
+        <div class="slide-in">
+          <div class="flex justify-between items-center mb-6">
+            <button onclick="showMainMenu()" class="text-orange-400 hover:text-orange-300">← Quay lại</button>
+            <div class="text-orange-200">Điểm: ${fillScore}/${fillGameIndex}</div>
+          </div>
+          
+          <div class="mb-4">
+            <div class="w-full bg-indigo-900 rounded-full h-3">
+              <div class="progress-bar h-3 rounded-full" style="width: ${((fillGameIndex + 1) / fillGameData.length) * 100}%"></div>
+            </div>
+            <div class="text-center text-indigo-300 text-sm mt-2">Câu ${fillGameIndex + 1}/${fillGameData.length}</div>
+          </div>
+          
+          <div class="game-card rounded-2xl p-6 text-center">
+            <div class="text-5xl mb-4">${questionType === 'flash' ? '🔥' : '💥'}</div>
+            <h2 class="text-xl font-bold text-orange-400 mb-2">
+              ${questionType === 'flash' ? 'Điểm chớp cháy' : 'Nhiệt độ tự bốc cháy'} của:
+            </h2>
+            <div class="text-3xl font-bold text-white mb-6">${item.name}</div>
+            
+            <div class="grid grid-cols-2 gap-4" id="temp-options">
+              ${generateTempOptions(questionType === 'flash' ? item.flashPoint : item.autoIgnition, questionType).map((temp, i) => `
+                <button onclick="checkTempAnswer(${temp}, ${questionType === 'flash' ? item.flashPoint : item.autoIgnition})"
+                        class="option-btn p-4 rounded-xl text-white font-bold text-xl">
+                  ${temp}°C
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div id="temp-feedback" class="mt-4 hidden"></div>
+        </div>
+      `;
+    }
+
+    function generateTempOptions(correct, type) {
+      const options = [correct];
+      const range = type === 'flash' ? 50 : 100;
+      
+      while (options.length < 4) {
+        const offset = Math.floor(Math.random() * range * 2) - range;
+        const newTemp = correct + offset;
+        if (!options.includes(newTemp) && Math.abs(offset) > 10) {
+          options.push(newTemp);
+        }
+      }
+      
+      return shuffle(options);
+    }
+
+    function checkTempAnswer(selected, correct) {
+      const buttons = document.querySelectorAll('#temp-options button');
+      const feedback = document.getElementById('temp-feedback');
+      const isCorrect = selected === correct;
+      
+      if (isCorrect) fillScore++;
+      
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        btn.onclick = null;
+        const btnTemp = parseInt(btn.textContent);
+        if (btnTemp === correct) {
+          btn.style.background = 'linear-gradient(135deg, #15803d, #22c55e)';
+        } else if (btnTemp === selected && !isCorrect) {
+          btn.style.background = 'linear-gradient(135deg, #b91c1c, #ef4444)';
+        }
+      });
+      
+      feedback.innerHTML = `
+        <div class="game-card rounded-2xl p-4 ${isCorrect ? 'border-green-500' : 'border-red-500'} border-2 text-center">
+          <span class="text-2xl">${isCorrect ? '🎉' : '😅'}</span>
+          <span class="font-bold ${isCorrect ? 'text-green-400' : 'text-red-400'} ml-2">
+            ${isCorrect ? 'Chính xác!' : `Đáp án đúng: ${correct}°C`}
+          </span>
+        </div>
+      `;
+      feedback.classList.remove('hidden');
+      
+      setTimeout(() => {
+        fillGameIndex++;
+        if (fillGameIndex < fillGameData.length) {
+          renderFillQuestion();
+        } else {
+          showFillResult();
+        }
+      }, 1500);
+    }
+
+    function showFillResult() {
+      const container = document.getElementById('game-container');
+      const percentage = Math.round((fillScore / fillGameData.length) * 100);
+      
+      container.innerHTML = `
+        <div class="slide-in text-center">
+          <div class="game-card rounded-2xl p-8 pulse-glow">
+            <div class="text-6xl mb-4">${percentage >= 60 ? '🏆' : '💪'}</div>
+            <h2 class="text-3xl font-bold text-orange-400 mb-4">Kết quả</h2>
+            <div class="text-5xl font-bold text-white mb-2">${fillScore}/${fillGameData.length}</div>
+            <div class="text-2xl text-yellow-400 mb-6">${percentage}%</div>
+            <div class="space-y-3">
+              <button onclick="startFillGame()" class="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-bold py-3 rounded-xl">
+                🔄 Chơi lại
+              </button>
+              <button onclick="showMainMenu()" class="w-full bg-indigo-700 text-white font-bold py-3 rounded-xl">
+                🏠 Về menu chính
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========== GAME 4: SẮP XẾP ==========
+    let sortItems = [];
+    let sortScore = 0;
+
+    function startSortGame() {
+      currentGame = 'sort';
+      sortScore = 0;
+      const sortType = Math.random() > 0.5 ? 'flash' : 'auto';
+      
+      sortItems = shuffle(temperatureData.map(item => ({
+        name: item.name,
+        temp: sortType === 'flash' ? item.flashPoint : item.autoIgnition,
+        type: sortType
+      })));
+      
+      document.getElementById('main-menu').classList.add('hidden');
+      document.getElementById('game-container').classList.remove('hidden');
+      renderSortGame(sortType);
+    }
+
+    function renderSortGame(type) {
+      const container = document.getElementById('game-container');
+      
+      container.innerHTML = `
+        <div class="slide-in">
+          <div class="flex justify-between items-center mb-6">
+            <button onclick="showMainMenu()" class="text-orange-400 hover:text-orange-300">← Quay lại</button>
+          </div>
+          
+          <div class="game-card rounded-2xl p-6 mb-4 text-center">
+            <div class="text-4xl mb-2">${type === 'flash' ? '🔥' : '💥'}</div>
+            <h2 class="text-xl font-bold text-orange-400 mb-2">
+              Sắp xếp theo ${type === 'flash' ? 'Điểm chớp cháy' : 'Nhiệt độ tự bốc cháy'}
+            </h2>
+            <p class="text-indigo-300 text-sm">Kéo thả hoặc nhấn vào các chất để sắp xếp từ THẤP đến CAO</p>
+          </div>
+          
+          <div class="game-card rounded-2xl p-4 mb-4">
+            <div class="flex items-center justify-between text-sm text-indigo-300 mb-4">
+              <span>🥶 Thấp nhất</span>
+              <span>→</span>
+              <span>Cao nhất 🔥</span>
+            </div>
+            <div id="sort-container" class="flex flex-wrap gap-3 justify-center min-h-[60px]">
+              ${sortItems.map((item, i) => `
+                <div id="sort-item-${i}" 
+                     onclick="moveItem(${i})"
+                     class="bg-indigo-700 hover:bg-indigo-600 px-4 py-3 rounded-xl cursor-pointer transition-all hover:scale-105 border-2 border-transparent hover:border-orange-400">
+                  <span class="text-white font-bold">${item.name}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div id="sorted-container" class="game-card rounded-2xl p-4 mb-4">
+            <h3 class="text-orange-400 font-bold mb-3 text-center">Thứ tự của bạn:</h3>
+            <div id="sorted-items" class="flex flex-wrap gap-3 justify-center min-h-[60px]">
+              <span class="text-indigo-400 italic">Nhấn vào các chất để thêm vào đây</span>
+            </div>
+          </div>
+          
+          <button id="check-sort-btn" onclick="checkSortAnswer()" 
+                  class="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-bold py-3 rounded-xl hidden">
+            ✅ Kiểm tra kết quả
+          </button>
+        </div>
+      `;
+    }
+
+    let sortedOrder = [];
+
+    function moveItem(index) {
+      const item = sortItems[index];
+      const itemEl = document.getElementById(`sort-item-${index}`);
+      
+      if (sortedOrder.includes(index)) {
+        sortedOrder = sortedOrder.filter(i => i !== index);
+        itemEl.style.opacity = '1';
+        itemEl.style.transform = 'scale(1)';
+      } else {
+        sortedOrder.push(index);
+        itemEl.style.opacity = '0.5';
+        itemEl.style.transform = 'scale(0.9)';
+      }
+      
+      updateSortedDisplay();
+    }
+
+    function updateSortedDisplay() {
+      const sortedContainer = document.getElementById('sorted-items');
+      const checkBtn = document.getElementById('check-sort-btn');
+      
+      if (sortedOrder.length === 0) {
+        sortedContainer.innerHTML = '<span class="text-indigo-400 italic">Nhấn vào các chất để thêm vào đây</span>';
+        checkBtn.classList.add('hidden');
+      } else {
+        sortedContainer.innerHTML = sortedOrder.map((i, pos) => `
+          <div onclick="moveItem(${i})" 
+               class="bg-orange-600 hover:bg-orange-500 px-4 py-3 rounded-xl cursor-pointer transition-all">
+            <span class="text-white font-bold">${pos + 1}. ${sortItems[i].name}</span>
+          </div>
+        `).join('');
+        
+        if (sortedOrder.length === sortItems.length) {
+          checkBtn.classList.remove('hidden');
+        } else {
+          checkBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function checkSortAnswer() {
+      const correctOrder = [...sortItems]
+        .map((item, i) => ({ ...item, originalIndex: i }))
+        .sort((a, b) => a.temp - b.temp)
+        .map(item => item.originalIndex);
+      
+      let correct = 0;
+      sortedOrder.forEach((index, pos) => {
+        if (correctOrder[pos] === index) correct++;
+      });
+      
+      const container = document.getElementById('game-container');
+      const percentage = Math.round((correct / sortItems.length) * 100);
+      
+      const correctList = correctOrder.map((i, pos) => 
+        `<div class="flex justify-between items-center p-2 ${sortedOrder[pos] === i ? 'bg-green-900/50' : 'bg-red-900/50'} rounded-lg">
+          <span class="text-white">${pos + 1}. ${sortItems[i].name}</span>
+          <span class="text-yellow-400">${sortItems[i].temp}°C</span>
+        </div>`
+      ).join('');
+      
+      container.innerHTML = `
+        <div class="slide-in text-center">
+          <div class="game-card rounded-2xl p-6">
+            <div class="text-5xl mb-4">${percentage >= 60 ? '🎉' : '💪'}</div>
+            <h2 class="text-2xl font-bold text-orange-400 mb-4">
+              Đúng ${correct}/${sortItems.length} vị trí!
+            </h2>
+            
+            <div class="text-left mb-6">
+              <h3 class="text-orange-400 font-bold mb-3">Thứ tự đúng (${sortItems[0].type === 'flash' ? 'Điểm chớp cháy' : 'Nhiệt độ tự bốc cháy'}):</h3>
+              <div class="space-y-2">
+                ${correctList}
+              </div>
+            </div>
+            
+            <div class="space-y-3">
+              <button onclick="sortedOrder=[]; startSortGame()" class="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-bold py-3 rounded-xl">
+                🔄 Chơi lại
+              </button>
+              <button onclick="sortedOrder=[]; showMainMenu()" class="w-full bg-indigo-700 text-white font-bold py-3 rounded-xl">
+                🏠 Về menu chính
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Khởi tạo
+    applyConfig();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d7fa4cbe0f4fd06',t:'MTc3Mjc4MjEwNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
